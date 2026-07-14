@@ -3,8 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <title>I miei Risparmi</title>
     <style>
         :root {
@@ -17,56 +15,21 @@
             --border: #e5e5ea;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-        body { background-color: var(--bg-color); color: var(--text-main); padding: 20px; padding-bottom: 100px; }
-        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-        h1 { font-size: 28px; font-weight: 700; }
+        body { background-color: var(--bg-color); color: var(--text-main); padding: 16px; padding-bottom: 60px; }
+        h1 { font-size: 26px; font-weight: 700; margin-bottom: 16px; text-align: center; }
         
-        /* Pulsante + ottimizzato per il tocco su iPhone */
-        .add-btn { 
-            background: var(--accent); 
-            color: white; 
-            border: none; 
-            width: 44px; 
-            height: 44px; 
-            border-radius: 50%; 
-            font-size: 28px; 
-            display: flex; 
-            align-items: center; 
-            justify-content: center; 
-            cursor: pointer;
-            -webkit-tap-highlight-color: transparent;
-        }
+        /* Pannello di inserimento fisso in alto */
+        .insert-box { background: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .insert-box h2 { font-size: 16px; margin-bottom: 12px; color: var(--accent); }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; font-size: 11px; color: var(--text-sub); margin-bottom: 4px; text-transform: uppercase; font-weight: 600; }
+        input { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #f2f2f7; border: none; -webkit-appearance: none; }
+        .btn-block { width: 100%; padding: 12px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         
+        /* Schede dei viaggi */
         .card { background: var(--card-bg); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        
-        /* Finestra di inserimento (Modal) */
-        .modal { 
-            display: none; 
-            position: fixed; 
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%; 
-            background: rgba(0,0,0,0.5); 
-            justify-content: center; 
-            align-items: flex-end; 
-            z-index: 9999; 
-        }
-        .modal-content { 
-            background: var(--card-bg); 
-            width: 100%; 
-            border-radius: 16px 16px 0 0; 
-            padding: 24px; 
-            padding-bottom: 40px;
-        }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-size: 13px; color: var(--text-sub); margin-bottom: 6px; text-transform: uppercase; font-weight: 600; }
-        input { width: 100%; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-size: 16px; background: #f2f2f7; border: none; }
-        .btn-block { width: 100%; padding: 14px; background: var(--accent); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; margin-top: 10px; cursor: pointer; }
-        .btn-close { background: none; color: var(--accent); border: none; font-size: 16px; float: right; cursor: pointer; font-weight: 600; }
-        
-        .trip-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 18px; margin-bottom: 8px; }
-        .trip-sub { font-size: 14px; color: var(--text-sub); margin-bottom: 12px; }
+        .trip-header { display: flex; justify-content: space-between; font-weight: 600; font-size: 18px; margin-bottom: 6px; }
+        .trip-sub { font-size: 13px; color: var(--text-sub); margin-bottom: 12px; }
         .progress-container { background: var(--border); height: 8px; border-radius: 4px; overflow: hidden; margin-bottom: 12px; }
         .progress-bar { background: var(--success); height: 100%; width: 0%; transition: width 0.3s; }
         .math-box { display: flex; justify-content: space-between; font-size: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
@@ -79,58 +42,38 @@
 </head>
 <body>
 
-    <header>
-        <h1>I miei Viaggi</h1>
-        <button class="add-btn" id="openBtn">+</button>
-    </header>
+    <h1>I miei Viaggi</h1>
 
-    <div id="tripsList"></div>
-
-    <div id="addModal" class="modal">
-        <div class="modal-content">
-            <button class="btn-close" id="closeBtn">Annulla</button>
-            <h2 style="margin-bottom: 20px; font-size: 22px;">Nuovo Viaggio</h2>
-            
-            <div class="form-group">
-                <label>Meta del Viaggio</label>
-                <input type="text" id="destination" placeholder="Es. Parigi">
-            </div>
-            
-            <div class="form-group">
-                <label>Costo Totale (€)</label>
-                <input type="number" id="cost" placeholder="Es. 1200">
-            </div>
-            
-            <div class="form-group">
-                <label>Data di Partenza</label>
-                <input type="date" id="date">
-            </div>
-            
-            <button class="btn-block" id="saveBtn">Salva Viaggio</button>
+    <!-- MODULO DI INSERIMENTO SEMPRE VISIBILE -->
+    <div class="insert-box">
+        <h2>Aggiungi un nuovo viaggio</h2>
+        <div class="form-group">
+            <label>Meta del Viaggio</label>
+            <input type="text" id="destination" placeholder="Es. Parigi">
         </div>
+        <div class="form-group">
+            <label>Costo Totale (€)</label>
+            <input type="number" id="cost" placeholder="Es. 1200">
+        </div>
+        <div class="form-group">
+            <label>Data di Partenza</label>
+            <input type="date" id="date">
+        </div>
+        <button class="btn-block" id="saveBtn">Salva Viaggio</button>
     </div>
 
+    <!-- LISTA DEI VIAGGI -->
+    <div id="tripsList"></div>
+
     <script>
-        // SISTEMA DI SICUREZZA: Evita il blocco se la navigazione privata è attiva
         let trips = [];
         try {
             trips = JSON.parse(localStorage.getItem('trips')) || [];
         } catch (e) {
-            console.log("Navigazione privata attiva o memoria non disponibile.");
+            console.log("Errore localStorage o navigazione privata.");
         }
 
-        // Collegamento dei pulsanti per evitare problemi di clic su iPhone
-        document.getElementById('openBtn').addEventListener('click', openModal);
-        document.getElementById('closeBtn').addEventListener('click', closeModal);
         document.getElementById('saveBtn').addEventListener('click', addTrip);
-
-        function openModal() { 
-            document.getElementById('addModal').style.display = 'flex'; 
-        }
-        
-        function closeModal() { 
-            document.getElementById('addModal').style.display = 'none'; 
-        }
 
         function addTrip() {
             const dest = document.getElementById('destination').value;
@@ -138,17 +81,15 @@
             const date = document.getElementById('date').value;
 
             if(!dest || !cost || !date) { 
-                alert('Per favore, compila tutti i campi!'); 
+                alert('Compila tutti i campi prima di salvare!'); 
                 return; 
             }
 
             const newTrip = { id: Date.now(), dest: dest, cost: cost, date: date, saved: 0 };
             trips.push(newTrip);
             saveData();
-            closeModal();
             renderTrips();
             
-            // Pulisce i campi inseriti
             document.getElementById('destination').value = '';
             document.getElementById('cost').value = '';
             document.getElementById('date').value = '';
@@ -175,11 +116,7 @@
         }
 
         function saveData() { 
-            try {
-                localStorage.setItem('trips', JSON.stringify(trips)); 
-            } catch(e) {
-                console.log("Impossibile salvare in locale.");
-            }
+            try { localStorage.setItem('trips', JSON.stringify(trips)); } catch(e) {}
         }
 
         function renderTrips() {
@@ -187,7 +124,7 @@
             container.innerHTML = '';
             
             if(trips.length === 0) {
-                container.innerHTML = '<p style="color:#8e8e93; text-align:center; margin-top:40px; font-size:16px;">Nessun viaggio pianificato.<br>Premi il tasto + in alto per iniziare.</p>';
+                container.innerHTML = '<p style="color:#8e8e93; text-align:center; margin-top:20px; font-size:15px;">Nessun viaggio pianificato.<br>Compila il modulo sopra per iniziare.</p>';
                 return;
             }
 
@@ -195,15 +132,12 @@
 
             trips.forEach(trip => {
                 const scadenza = new Date(trip.date);
-                
-                // Calcolo preciso dei mesi
                 let mesi = (scadenza.getFullYear() - oggi.getFullYear()) * 12 + (scadenza.getMonth() - oggi.getMonth());
                 if (mesi < 0) mesi = 0;
 
                 const rimanente = trip.cost - trip.saved;
                 const quotaMensile = mesi > 0 ? (rimanente / mesi) : rimanente;
                 const percent = (trip.saved / trip.cost) * 100;
-
                 const dataFormattata = scadenza.toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
 
                 container.innerHTML += `
@@ -229,8 +163,8 @@
                         </div>
 
                         <div class="saving-actions">
-                            <input type="number" id="input-${trip.id}" class="input-sm" placeholder="Metti da parte">
-                            <button class="btn-sm" onclick="addSavings(${trip.id})">Aggiungi</button>
+                            <input type="number" id="input-${trip.id}" class="input-sm" placeholder="Aggiungi €">
+                            <button class="btn-sm" onclick="addSavings(${trip.id})">Invia</button>
                         </div>
 
                         <button class="delete-btn" onclick="deleteTrip(${trip.id})">Elimina viaggio</button>
